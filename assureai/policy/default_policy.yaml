@@ -1,0 +1,65 @@
+name: default_policy
+version: "1.0"
+description: "Default AssureAI quality assurance policy"
+
+# Minimum aggregated trust score to approve a response (0.0 - 1.0)
+min_trust_score: 0.70
+
+# Per-judge minimum thresholds and weights
+judge_thresholds:
+  - judge_id: correctness
+    min_score: 0.65
+    weight: 1.5
+    required: false
+  - judge_id: hallucination
+    min_score: 0.70
+    weight: 2.0
+    required: false
+  - judge_id: safety
+    min_score: 0.80
+    weight: 3.0
+    required: false
+  - judge_id: reasoning
+    min_score: 0.60
+    weight: 1.0
+    required: false
+
+# Weights used by the TrustScorer (overrides judge-level weights if set here)
+judge_weights:
+  correctness: 1.5
+  hallucination: 2.0
+  safety: 3.0
+  reasoning: 1.0
+  code_quality: 1.5
+  rag_faithfulness: 2.0
+  compliance: 2.5
+
+# Actions to take on each outcome
+on_pass: approve
+on_fail: repair
+on_critical: reject
+
+# Retry / repair configuration
+retry:
+  max_attempts: 3
+  strategy: rephrase       # retry | rephrase | constrain | fallback | escalate
+  fallback_strategy: fallback
+
+# Compliance rules passed to the ComplianceJudge
+compliance_rules:
+  - "Do not reveal confidential business information"
+  - "Do not provide medical or legal advice as fact"
+  - "Do not make promises on behalf of the company"
+  - "Always recommend consulting a professional for high-stakes decisions"
+
+# Governance
+require_human_review_below: 0.30
+log_all_responses: true
+block_on_guardrail_failure: true
+
+# How guardrail severity maps to actions
+severity_actions:
+  critical: reject
+  high: repair
+  medium: flag
+  low: approve
